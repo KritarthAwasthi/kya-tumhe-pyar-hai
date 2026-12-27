@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Little Something For You</title>
+<meta name="claude:search" content="A romantic multi-step surprise page with funny questions, cat stickers, a photo gallery, a QR code, a playable cassette and a love note, on a falling cherry blossom background.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4a2233;--rose:#d6336c;--paper:#fff8fa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Quicksand,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffe3ec,#ffc9d9 55%,#e9d5ff) fixed;overflow-x:hidden;text-align:center}
+h1,h2{font-family:Caveat,cursive;color:var(--rose);font-size:clamp(2rem,8vw,3rem);line-height:1.1}
+button,.btn{font:700 1rem Quicksand,sans-serif;border:2px solid var(--rose);background:#fff;color:var(--rose);border-radius:99px;padding:12px 22px;cursor:pointer;text-decoration:none;display:inline-block}
+.main{background:var(--rose);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#petals span{position:absolute;top:-40px;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(60px,110vh) rotate(360deg)}}
+main{position:relative;max-width:640px;margin:auto;padding:32px 16px 90px}
+.screen{display:none;animation:in .6s}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+.card{background:var(--paper);border-radius:24px;padding:28px 18px;box-shadow:0 10px 30px #d6336c30}
+.stack{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+svg.cat{width:150px;height:150px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.pol{background:#fff;padding:8px 8px 10px;box-shadow:0 6px 16px #0002;transform:rotate(-2deg)}
+.pol:nth-child(even){transform:rotate(2deg)}
+.pol div{aspect-ratio:4/5;background:#ffdbe7;display:grid;place-items:center;overflow:hidden;font-size:.85rem}
+.pol img{width:100%;height:100%;object-fit:cover}
+.pol p{font:600 1.2rem Caveat,cursive;margin-top:6px}
+#qr,#roll{margin:20px auto;padding:8px;background:#fff;display:grid;place-items:center;min-height:220px;max-width:240px;overflow-wrap:anywhere}
+#roll{max-width:340px;min-height:360px}
+#qr img,#roll img{width:100%}
+.runner{position:fixed;z-index:5;transition:left .18s,top .18s;white-space:nowrap;touch-action:none}
+.vid{position:relative;overflow:hidden;margin:14px auto;border-radius:16px;background:#ffdbe7;border:6px solid #fff}
+.vid video{position:absolute;left:50%;top:50%;object-fit:cover;transform:translate(-50%,-50%) rotate(-90deg)}
+.one{aspect-ratio:9/16;max-width:300px}.one video{width:177.78%;height:56.25%}
+.two{aspect-ratio:16/9;width:100%}.two video{width:56.25%;height:177.78%}
+.scratch{position:relative}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tape{background:#5b2a46;border-radius:16px;padding:16px;margin:20px auto;max-width:340px;box-shadow:inset 0 0 0 4px #7d3b60}
+.label{background:#ffe9b8;border-radius:8px;padding:8px;font:600 1.5rem Caveat,cursive}
+.window{display:flex;justify-content:center;gap:70px;background:#2b1220;border-radius:40px;margin:14px 20px;padding:10px}
+.reel{width:44px;height:44px;border-radius:50%;border:8px dashed #fff;animation:spin 3s linear infinite paused}
+.playing .reel{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.songs{display:grid;gap:8px;margin-bottom:20px}
+.songs button{border-radius:12px;text-align:left}
+.songs button.on{background:var(--rose);color:#fff}
+#note{white-space:pre-wrap;font:600 1.6rem/1.45 Caveat,cursive;text-align:left;margin:18px 0}
+#mute{position:fixed;right:14px;bottom:14px;z-index:3}
+</style>
+<div id="petals" aria-hidden="true"></div>
+<main>
+<section class="screen on" id="s-start"><div class="card">
+<div class="sticker" data-mood="happy"></div>
+<h1 id="hello"></h1>
+<p>Before you enter, a very serious security check.</p>
+<div class="stack"><button class="main" id="start">Start the test 😼</button></div>
+</div></section>
+<section class="screen" id="s-quiz"><div class="card">
+<p id="count"></p><div id="stick"></div><h2 id="q"></h2><p id="reply" aria-live="polite"></p>
+<div class="stack" id="opts"></div>
+</div></section>
+<section class="screen" id="s-cute"><h2>My cutie, Vaishnavi 🥰</h2><div class="grid" id="cute"></div><button class="main" data-go="s-funny">Now the other side of you 👀</button></section>
+<section class="screen" id="s-funny"><h2>Evidence of your dumbness 🤡</h2><p>Scratch to reveal</p><div class="grid" id="funny"></div><button class="main" data-go="s-bouquet">Okay, sorry. Flowers? 💐</button></section>
+<section class="screen" id="s-bouquet"><div class="card">
+<h2>Flowers that never die 💐</h2><p>Scan it, Vaishnavi.</p>
+<div id="qr"></div><a class="btn" id="bqLink" target="_blank" rel="noopener" hidden>Open my bouquet</a>
+<div class="stack"><button class="main" data-go="s-tape">I have something else too</button></div>
+</div></section>
+<section class="screen" id="s-tape"><h2>A cassette, just for you</h2>
+<div class="tape" id="tape"><div class="label" id="now">Side A: Us</div><div class="window"><i class="reel"></i><i class="reel"></i></div></div>
+<div class="songs" id="songs"></div><button class="main" data-go="s-roll">There's more 🎞️</button></section>
+<section class="screen" id="s-roll"><h2>Your little photo roll</h2><div id="roll"></div><button class="main" data-go="s-us">This is us 🫶</button></section>
+<section class="screen" id="s-us"><h2>This is what we will be, always</h2>
+<div class="vid one"><video src="video1.mp4" muted loop playsinline preload="metadata" aria-label="Add video1.mp4"></video></div>
+<div class="vid two"><video src="video2.mp4" muted loop playsinline preload="metadata" aria-label="Add video2.mp4"></video></div>
+<button class="main" data-go="s-note">One last thing 💌</button></section>
+<section class="screen" id="s-note"><div class="card"><div class="sticker" data-mood="love"></div><h2>For Vaishnavi</h2><div id="note"></div><button id="again">See it all again</button></div></section>
+</main>
+<button id="mute" hidden>🔊 Music</button>
+<audio id="bg" loop preload="none"></audio><audio id="song" preload="none"></audio>
+<script>
+/* ========== EDIT ONLY THIS PART ========== */
+const CONFIG = {
+  herName: "Vaishnavi",
+  bouquetLink: "https://digibouquet.net/bouquet/5aceac37-0d62-47e2-9bd7-a3885d84c6f4",            // optional: also paste the digibouquet link here
+  bgMusic: "bg.mp3",          // add any song as bg.mp3 (without it, a built-in tune plays)
+  questions: [
+    {q:"Who is the cutest person in this relationship?", a:[
+      ["Me, obviously","Correct. Modesty was never your thing.","sassy"],
+      ["You (liar)","Aww, lying already? I'll take it though 😌","love"],
+      ["The cat","Betrayed. By my own girlfriend. For a CAT.","cry"]]},
+    {q:"Why do you fight a lot?", a:[
+      ["That's my love language","Kindly change it. Physical touch (touchy touchy) would be best 😏","love"],
+      ["You are annoying","Really?? Then leave me if I am so annoying. (Please don't.)","cry"],
+      ["I'm bored and you're free","So I'm your free entertainment? My subscription fee is one hug.","shock"]]},
+    {q:"Why do you eat so much after a fight?", a:[
+      ["Fighting burns calories","So our fights are your gym. Very fit, madam.","sassy"],
+      ["Food never argues back","Momos 1, Kritarth 0.","cry"],
+      ["Because you're paying","My wallet just fainted.","shock"]]},
+    {q:"Who is correct every time in a fight or argument?", a:[
+      ["Kritarth","Finally, some honesty. Screenshot taken.","happy"],
+      ["Your boyfriend","Such a wise man. You're lucky to have him.","sassy"],
+      ["Kittu","Kittu is always right. It's basically science.","love"]]},
+    {q:"Do you love me?", a:[["Yes 💖","I KNEW IT! I love you more, Vaishnavi.","love"],["No 🙄","",""]]}
+  ],
+  // Keep these files next to index.html (jpg, jpeg or png all work)
+  cute: [["cute1","My favourite face"],["cute2","That smile"],["cute3","So pretty"],["cute4","Mine"]],
+  funny: [["funny1","Exhibit A"],["funny2","Exhibit B"],["funny3","No comments"],["funny4","Blackmail material"]],
+  qr: "qr",                   // your QR screenshot: qr.png
+  roll: "rollbooth",          // your downloaded image: rollbooth.png
+  // For each song use either file:"song1.mp3" or link:"https://..."
+  songs: [1,2,3,4,5,6].map(n=>({title:`Our song #${n}`, file:`song${n}.mp3`, link:""})),
+  note: `Vaishnavi,
+
+Okay, so I hope You liked this. It was a new way of expressing my feelings for You afterall You're the only person I want to breath around. I can see you all day without even blinking my eyes and the desperation I am filled with keeps me pushing otwards becoming a better Boyfriend and Buddy for You. You're definetely right when You said - "Kritarth, tum obsessed ho mujhse". Even after so much hard time I can truly say and believe that Our bond has become even stronger and formidable like a rock. I manifest that we grow together and achieve heights in our future. I will keep loving You even when Your teeth fall off and Your hands become skinny or when You shout at Our grandsons and grandaughters. Do fight with me but dont keep it very long and answer to my "Kya hua ?" after 3 or 5 times (pleash na maan jaya karo). I am changing for the best of Our relationship and am turning into the Kritarth Vaishnavi actually loves and deserves.
+
+Yours always,
+Kritarth (your Kittu)`
+};
+/* ========================================= */
+const $=id=>document.getElementById(id);
+function cat(mood){
+  const eyes={happy:'<path d="M52 82q9-11 18 0M90 82q9-11 18 0"/>',
+    love:'<g fill="#e0245e" stroke="none"><path id="h" d="M61 89C45 78 52 68 61 76c9-8 16 2 0 13z"/><path d="M99 89C83 78 90 68 99 76c9-8 16 2 0 13z"/></g>',
+    sassy:'<path d="M51 78h20M89 78h20"/><circle cx="66" cy="83" r="3"/><circle cx="104" cy="83" r="3"/>',
+    cry:'<circle cx="61" cy="80" r="6"/><circle cx="99" cy="80" r="6"/><path stroke="#4dabf7" stroke-width="7" d="M58 92v18M102 92v18"/>',
+    shock:'<circle cx="61" cy="80" r="10" fill="#fff"/><circle cx="99" cy="80" r="10" fill="#fff"/><circle cx="61" cy="80" r="3"/><circle cx="99" cy="80" r="3"/>'}[mood];
+  const mouth=mood==='shock'?'<ellipse cx="80" cy="112" rx="8" ry="11" fill="#7a2b45"/>':mood==='cry'?'<path d="M68 115q12-12 24 0"/>':'<path d="M66 104q7 10 14 0q7 10 14 0"/>';
+  return `<svg class="cat" viewBox="0 0 160 160" role="img" aria-label="${mood} cat sticker"><path d="M28 70L30 18l32 24q18-6 36 0l32-24 2 52c16 40-8 76-52 76S12 110 28 70z" fill="#ffd8a8" stroke="#fff" stroke-width="9"/><g fill="none" stroke="#4a2233" stroke-width="4" stroke-linecap="round">${eyes}${mouth}<path d="M12 92l26 5M12 110l26-4M148 92l-26 5M148 110l-26-4" stroke-width="2"/></g><path d="M74 94h12l-6 7z" fill="#e8628a"/></svg>`;
+}
+document.querySelectorAll('.sticker').forEach(e=>e.innerHTML=cat(e.dataset.mood));
+$('hello').textContent=`Hi ${CONFIG.herName} 🌸`;
+for(let i=0;i<28;i++){const s=document.createElement('span');s.textContent=i%3?'🌸':'💗';s.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*16}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s;opacity:.8`;$('petals').append(s)}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);document.querySelectorAll('video').forEach(v=>{v.muted=true;v.closest('.screen').id===id?v.play().catch(()=>v.onclick=()=>v.play()):v.pause()})}
+
+/* background music */
+let ctx,timer,playing=false,step=0;
+const chords=[[262,330,392,494],[220,262,330,392],[175,220,262,330],[196,247,294,349]];
+function tone(f,len,vol){const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len)}
+function box(){const c=chords[Math.floor(step/8)%4],i=step%8;if(!i)tone(c[0]/2,3.2,.09);tone(c[[0,1,2,3,2,1,2,1][i]],1.4,.06);if(i===3||i===6)tone(c[i===3?2:3]*2,1.6,.03);step++}
+function music(on){
+  playing=on;clearInterval(timer);const bg=$('bg');bg.pause();
+  $('mute').textContent=on?'🔊 Music':'🔇 Music';
+  if(!on)return;
+  const synth=()=>{ctx=ctx||new AudioContext();ctx.resume();clearInterval(timer);timer=setInterval(box,360)};
+  if(CONFIG.bgMusic){bg.src=bg.getAttribute('src')||CONFIG.bgMusic;bg.volume=.4;bg.play().catch(()=>{if(playing)synth()})}else synth();
+}
+let userMuted=false;
+$('mute').onclick=()=>{userMuted=playing;music(!playing)};
+
+/* quiz */
+let n=0,runner=null;
+function dropRunner(){runner?.remove();runner=null}
+function ask(){
+  const c=CONFIG.questions[n];dropRunner();
+  $('count').textContent=`Question ${n+1} of ${CONFIG.questions.length}`;
+  $('count').hidden=$('q').hidden=false;
+  $('q').textContent=c.q;$('stick').innerHTML='';$('reply').textContent='';$('opts').innerHTML='';
+  c.a.forEach(([t,r,mood])=>{
+    const b=document.createElement('button');b.textContent=t;$('opts').append(b);
+    if(t.startsWith('No')){runAway(b);return}
+    b.onclick=()=>{
+      dropRunner();$('count').hidden=$('q').hidden=true;
+      $('stick').innerHTML=cat(mood);$('reply').textContent=r;$('opts').innerHTML='';
+      const nx=document.createElement('button');nx.className='main';nx.textContent='Next →';$('opts').append(nx);
+      nx.onclick=()=>{++n<CONFIG.questions.length?ask():go('s-cute')};
+    };
+  });
+}
+function runAway(b){
+  let k=0,last=0;
+  const run=e=>{
+    e.preventDefault();if(Date.now()-last<200)return;last=Date.now();
+    if(!runner){runner=b;const r=b.getBoundingClientRect();b.classList.add('runner');b.style.left=r.left+'px';b.style.top=r.top+'px';document.body.append(b);b.offsetWidth}
+    b.textContent=['Nice try 😹','Nope','Catch me!','Still no?','Say yes na 🥺','No 🙄'][k%6];
+    const W=innerWidth-b.offsetWidth-8,H=innerHeight-b.offsetHeight-8,R=()=>Math.random();
+    const spots=[[8,H*R()],[W,H*R()],[W/2,H/2],[W*R(),8],[W*R(),H],[W*R(),H*R()]];
+    const [x,y]=spots[k++%spots.length];b.style.left=Math.max(8,x)+'px';b.style.top=Math.max(8,y)+'px';
+  };
+  b.onpointerenter=b.onpointerdown=b.onclick=run;
+}
+$('start').onclick=()=>{music(true);$('mute').hidden=false;n=0;ask();go('s-quiz')};
+
+/* pictures: tries jpg, jpeg, png */
+function picture(box,name,alt){
+  const ext=['jpg','jpeg','png','JPG'];let i=0;const img=new Image();img.alt=alt;
+  img.onerror=()=>++i<ext.length?img.src=`${name}.${ext[i]}`:img.replaceWith(`📷 Add ${name}.png here`);
+  img.src=`${name}.${ext[0]}`;box.append(img);
+}
+function frames(id){
+  CONFIG[id].forEach(([file,caption])=>{
+    const f=document.createElement('figure');f.className='pol';f.innerHTML='<div></div><p></p>';
+    picture(f.firstChild,file,caption);f.lastChild.textContent=caption;$(id).append(f);
+  });
+}
+frames('cute');frames('funny');
+picture($('qr'),CONFIG.qr,'QR code for your bouquet');
+picture($('roll'),CONFIG.roll,'Photo roll for Vaishnavi');
+if(CONFIG.bouquetLink){$('bqLink').href=CONFIG.bouquetLink;$('bqLink').hidden=false}
+
+/* scratch cards */
+function scratchCards(){
+  document.querySelectorAll('#funny .pol>div').forEach(box=>{
+    if(box.dataset.done)return;box.dataset.done=1;box.classList.add('scratch');
+    const c=document.createElement('canvas');box.append(c);
+    const w=c.width=box.clientWidth,h=c.height=box.clientHeight,x=c.getContext('2d');
+    x.fillStyle='#b9a3ad';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='700 16px Quicksand';x.textAlign='center';x.fillText('Scratch me ✨',w/2,h/2);
+    x.globalCompositeOperation='destination-out';x.lineWidth=34;x.lineCap='round';
+    let prev=null;
+    const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
+    const draw=e=>{if(!prev)return;const p=at(e);x.beginPath();x.moveTo(...prev);x.lineTo(p[0]+.1,p[1]);x.stroke();prev=p};
+    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);prev=at(e);draw(e)};
+    c.onpointermove=draw;
+    c.onpointerup=c.onpointercancel=()=>{prev=null;const d=x.getImageData(0,0,w,h).data;let clear=0;for(let i=3;i<d.length;i+=64)if(!d[i])clear++;if(clear>d.length/64*.45)c.remove()};
+  });
+}
+
+/* cassette */
+const song=$('song');
+function stopped(){$('tape').classList.remove('playing')}
+CONFIG.songs.forEach((s,i)=>{
+  const b=document.createElement('button');b.textContent=`▶ ${i+1}. ${s.title}`;$('songs').append(b);
+  if(s.link){b.onclick=()=>{music(false);const a=document.createElement('a');a.href=s.link;a.target='_blank';a.rel='noopener';a.textContent=`Open “${s.title}” ↗`;$('now').replaceChildren(a)};return}
+  b.onclick=()=>{
+    if(b.classList.contains('on')&&!song.paused){song.pause();return}
+    music(false);document.querySelectorAll('#songs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    $('now').textContent=s.title;song.src=s.file;
+    song.play().then(()=>$('tape').classList.add('playing')).catch(()=>$('now').textContent=`Add ${s.file} to hear this`);
+  };
+});
+song.onpause=song.onended=stopped;song.onplay=()=>$('tape').classList.add('playing');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{song.pause();go(b.dataset.go);if(!userMuted&&!playing)music(true);if(b.dataset.go==='s-funny')scratchCards()});
+$('note').textContent=CONFIG.note;
+$('again').onclick=()=>{music(true);document.querySelectorAll('#funny .pol>div').forEach(d=>{d.querySelector('canvas')?.remove();delete d.dataset.done});go('s-start')};
+</script>
+</body>
+</html>
